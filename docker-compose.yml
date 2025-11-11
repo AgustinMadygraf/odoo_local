@@ -1,0 +1,38 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      - POSTGRES_DB=postgres
+      - POSTGRES_PASSWORD=odoo
+      - POSTGRES_USER=odoo
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+  odoo:
+    image: odoo:18
+    depends_on: [db]
+    ports:
+      - "8069:8069"
+    environment:
+      - HOST=db
+      - USER=odoo
+      - PASSWORD=odoo
+    volumes:
+      - odoo-data:/var/lib/odoo
+      - ./addons:/mnt/extra-addons
+  ngrok:
+    image: ngrok/ngrok:latest
+    depends_on:
+      - odoo
+    environment:
+      - NGROK_AUTHTOKEN=${NGROK_AUTHTOKEN}
+    command: http odoo:8069
+  sendform:
+    build:
+      context: .
+      dockerfile: Dockerfile.sendform
+    env_file:
+      - .env
+    command: python send_form.py
+volumes:
+  pgdata:
+  odoo-data:
