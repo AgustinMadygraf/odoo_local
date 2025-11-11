@@ -1,8 +1,0 @@
-FROM python:3.12-alpine
-WORKDIR /app
-COPY send_form.py .
-COPY requirements.txt .
-# Alpine uses apk instead of apt-get
-RUN apk update && apk upgrade && apk add --no-cache gcc musl-dev
-RUN pip install --upgrade pip && pip install -r requirements.txt
-CMD ["python", "send_form.py"]
